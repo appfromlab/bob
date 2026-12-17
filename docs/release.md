@@ -17,16 +17,30 @@ In the plugin header comment (afl-plugin-boilerplate.php), increase the followin
 
 `Requires PHP` is the minimum PHP version that this plugin will work with. Use X.Y only.
 `Requires at least` is the minimum WordPress version that this plugin will work with. Use X.Y only.
-`Tested up to` is the WordPress version that you have tested this plugin with. Use X.Y only.
 `Version` is the plugin version which you need to bump for each release. Use X.Y.Z.
 
 ```php
 /**
  * Requires PHP:      7.4
  * Requires at least: 6.0
- * Tested up to:      6.9
  * Version:           0.0.1
  */
+```
+
+## Set Stable Tag and Tested up to in composer.json
+
+These readme.txt values are read from `composer.json` under `extra` -> `appfromlab/bob`:
+
+`plugin_stable_tag` is the plugin version that users should download. Use X.Y.Z. Leave empty to use plugin header Version.
+`plugin_tested_up_to` is the WordPress version that you have tested this plugin with. Use X.Y only.
+
+```json
+"extra": {
+    "appfromlab/bob": {
+        "plugin_stable_tag": "0.0.1",
+        "plugin_tested_up_to": "6.9"
+    }
+}
 ```
 
 ## Run composer command

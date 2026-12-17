@@ -55,24 +55,27 @@ class GenerateReadmeCommand extends BaseCommand {
 
 		$plugin_headers = Helper::getPluginHeaders( $config['paths']['plugin_file'] );
 
+		// Set Stable Tag if empty
+		if ( empty( $config['plugin_stable_tag'] ) ) {
+			$config['plugin_stable_tag'] = $plugin_headers['Version'];
+		}
+
 		$content = sprintf( '=== %1$s ===', $plugin_headers['Plugin Name'] ) . "\n";
 
-		$must_have_headers = array(
+		$must_have_plugin_headers = array(
 			'Author'            => true,
 			'Author URI'        => true,
-			'Stable Tag'        => true,
-			'Requires at least' => true,
-			'Tested up to'      => true,
-			'Requires PHP'      => true,
 			'License'           => true,
 			'License URI'       => false,
 			'Tags'              => false,
+			'Requires PHP'      => true,
+			'Requires at least' => true,
 		);
 
-		foreach ( $must_have_headers as $tmp_header_name => $tmp_must_have ) {
+		foreach ( $must_have_plugin_headers as $tmp_header_name => $tmp_must_have ) {
 
 			if ( $tmp_must_have && empty( $plugin_headers[ $tmp_header_name ] ) ) {
-				$output->writeln( '<error>ERROR: Invalid plugin headers - ' . $tmp_header_name . '</error>' );
+				$output->writeln( '<error>ERROR: Must have plugin header - ' . $tmp_header_name . '</error>' );
 				return 1;
 			}
 
@@ -81,6 +84,27 @@ class GenerateReadmeCommand extends BaseCommand {
 					'%1$s: %2$s' . "\n",
 					trim( $tmp_header_name ),
 					trim( $plugin_headers[ $tmp_header_name ] )
+				);
+			}
+		}
+
+		$headers_from_config = array(
+			'Tested up to'      => 'plugin_tested_up_to',
+			'Stable tag'        => 'plugin_stable_tag',
+		);
+
+		foreach ( $headers_from_config as $tmp_header_name => $tmp_config_name ) {
+
+			if ( empty( $config[ $tmp_config_name ] ) ) {
+				$output->writeln( '<error>ERROR: Empty value for ' . $tmp_header_name . '. Set in the plugin composer.json.</error>' );
+				return 1;
+			}
+
+			if ( strlen( $config[ $tmp_config_name ] ) > 0 ) {
+				$content .= sprintf(
+					'%1$s: %2$s' . "\n",
+					trim( $tmp_header_name ),
+					trim( $config[ $tmp_config_name ] )
 				);
 			}
 		}
