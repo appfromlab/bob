@@ -132,10 +132,37 @@ class Helper {
 
 		if (
 			empty( $composer )
-			|| empty( $composer['extra']['appfromlab/bob']['plugin_folder_name'] )
-			|| empty( $composer['extra']['appfromlab/bob']['plugin_version_constant'] )
+			|| ! is_array( $composer )
+			|| ! isset( $composer['extra'] )
+			|| ! is_array( $composer['extra'] )
+			|| ! isset( $composer['extra']['appfromlab/bob'] )
+			|| ! is_array( $composer['extra']['appfromlab/bob'] )
 		) {
 			echo "Composer.json ['extra']['appfromlab/bob'] not setup.\n";
+			exit( 1 );
+		}
+
+		$must_have_keys = array(
+			'plugin_folder_name' => true,
+			'plugin_version_constant' => true,
+			'plugin_tested_up_to' => true,
+			'plugin_stable_tag' => false,
+		);
+
+		foreach ( $must_have_keys as $tmp_config_key => $tmp_must_have_key ) {
+			if ( $tmp_must_have_key ) {
+				if ( empty( $composer['extra']['appfromlab/bob'][ $tmp_config_key ] ) ) {
+					echo "ERROR: Missing composer.json ['extra']['appfromlab/bob']['{$tmp_config_key}'].\n";
+					exit( 1 );
+				}
+			} else {
+				$composer['extra']['appfromlab/bob'][ $tmp_config_key ] = '';
+			}
+		}
+
+		// Tested up to must be major.minor only (e.g. 6.9).
+		if ( ! preg_match( '/^\d+\.\d+$/', trim( (string) $composer['extra']['appfromlab/bob']['plugin_tested_up_to'] ) ) ) {
+			echo "ERROR: composer.json ['extra']['appfromlab/bob']['plugin_tested_up_to'] must be in X.Y format (e.g. 6.9).\n";
 			exit( 1 );
 		}
 
@@ -178,18 +205,10 @@ class Helper {
 			'Requires Plugins'  => '',
 			'License'           => '',
 			'License URI'       => '',
-			'Stable Tag'        => '',
-			'Tested up to'      => '',
 			'Tags'              => '',
 		);
 
-		$plugin_data = self::getFileData( $plugin_file, $default_headers );
-
-		if ( empty( $plugin_data['Stable Tag'] ) ) {
-			$plugin_data['Stable Tag'] = $plugin_data['Version'];
-		}
-
-		return $plugin_data;
+		return self::getFileData( $plugin_file, $default_headers );
 	}
 
 	/**
